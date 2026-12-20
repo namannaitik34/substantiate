@@ -1,0 +1,23 @@
+{
+  "name": "substantiate",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Forge app: check marketing claims against Jira and Confluence evidence before they ship.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:ui": "npm --prefix static/ui run build",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "latest",
+    "@forge/kvs": "latest",
+    "@forge/resolver": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

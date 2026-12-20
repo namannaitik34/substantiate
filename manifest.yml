@@ -1,0 +1,218 @@
+app:
+  id: ari:cloud:ecosystem::app/7bb1c16e-c0ac-4ba7-81fe-8d5c5afb91c2
+  runtime:
+    name: nodejs26.x
+  rovo:
+    tag: subst
+    description: Check marketing claims against Jira and Confluence evidence before
+      they ship
+    keywords:
+      - claims
+      - evidence
+      - compliance
+      - marketing
+
+modules:
+  rovo:agent:
+    - key: claims-counsel
+      name: Claims Counsel
+      description: Checks marketing claims on Confluence pages against linked evidence
+        and finds who can substantiate them.
+      prompt: resource:prompts;claims-counsel.md
+      conversationStarters:
+        - Scan this page for risky claims
+        - Can we say we are 2x faster?
+        - Who can substantiate our SOC 2 claim?
+      actions:
+        - scan-page-claims
+        - check-claim
+        - find-evidence
+        - link-evidence
+        - request-substantiation
+      skills:
+        - substantiate-claims
+
+  rovo:skill:
+    - key: substantiate-claims
+      source:
+        dir: skills/substantiate-claims
+      dependencies:
+        tools:
+          - scan-page-claims
+          - check-claim
+          - find-evidence
+          - link-evidence
+          - request-substantiation
+
+  rovo:mcp:
+    - key: substantiate-mcp
+      name: Substantiate
+      tools:
+        - scan-page-claims
+        - check-claim
+        - find-evidence
+        - link-evidence
+        - request-substantiation
+
+  action:
+    - key: scan-page-claims
+      name: Scan page claims
+      function: scan-page-claims-fn
+      actionVerb: GET
+      description: |
+        Extract every marketing claim (comparative, superlative, quantitative, certification,
+        environmental, absolute) from a Confluence page and return each claim's verdict
+        (SUBSTANTIATED, STALE, UNSUPPORTED) with its linked evidence and reasons.
+      inputs:
+        pageId:
+          title: Confluence page ID
+          type: string
+          required: false
+          description: Numeric Confluence page id. Optional when invoked from a Confluence
+            page.
+    - key: check-claim
+      name: Check a claim
+      function: check-claim-fn
+      actionVerb: GET
+      description: |
+        Check a piece of draft marketing copy before publishing. Extracts claims from the text and
+        matches them against the evidence ledger across all pages. Use this while drafting copy.
+      inputs:
+        claimText:
+          title: Claim text
+          type: string
+          required: true
+          description: One or more sentences of draft marketing copy.
+    - key: find-evidence
+      name: Find evidence
+      function: find-evidence-fn
+      actionVerb: GET
+      description: |
+        Find candidate evidence (Jira work items) and the people and teams who can substantiate a claim,
+        using Teamwork Graph with a REST fallback. Every suggestion says which source it came from.
+      inputs:
+        claimText:
+          title: Claim text
+          type: string
+          required: true
+          description: The claim to find evidence for.
+        pageId:
+          title: Confluence page ID
+          type: string
+          required: false
+          description: The page the claim appears on, used to find its authors and
+            contributors.
+    - key: link-evidence
+      name: Link evidence
+      function: link-evidence-fn
+      actionVerb: CREATE
+      description: |
+        Link a Jira issue key or Confluence page id as evidence for a claim. Call with confirm=false first
+        to get a preview, show it to the user, and only call with confirm=true after they agree.
+      inputs:
+        pageId:
+          title: Confluence page ID
+          type: string
+          required: true
+          description: Page containing the claim.
+        claimId:
+          title: Claim ID
+          type: string
+          required: true
+          description: The 12-character claim id returned by scan-page-claims.
+        evidenceRef:
+          title: Evidence reference
+          type: string
+          required: true
+          description: A Jira issue key (e.g. MKT-12) or a Confluence page id.
+        ttlDays:
+          title: Validity in days
+          type: integer
+          required: false
+          description: How many days the evidence stays valid. Defaults to 180.
+        confirm:
+          title: Confirm write
+          type: boolean
+          required: true
+          description: false returns a preview only; true performs the write.
+    - key: request-substantiation
+      name: Request substantiation
+      function: request-subst-fn
+      actionVerb: CREATE
+      description: |
+        Create a Jira task asking the best-placed owner to provide evidence for an unsupported or stale claim.
+        Call with confirm=false first to preview the task and owner, then confirm=true after user approval.
+      inputs:
+        pageId:
+          title: Confluence page ID
+          type: string
+          required: true
+          description: Page containing the claim.
+        claimId:
+          title: Claim ID
+          type: string
+          required: true
+          description: The claim id returned by scan-page-claims.
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: Project to create the task in.
+        confirm:
+          title: Confirm write
+          type: boolean
+          required: true
+          description: false returns a preview only; true creates the task.
+
+  confluence:contentBylineItem:
+    - key: claims-byline
+      title: Claims check
+      tooltip: Check this page's claims against evidence
+      icon: resource:main;logo.svg
+      resource: main
+      resolver:
+        function: resolver-fn
+      viewportSize: large
+
+  confluence:globalPage:
+    - key: substantiate-home
+      title: Substantiate
+      route: substantiate
+      icon: resource:main;logo.svg
+      resource: main
+      resolver:
+        function: resolver-fn
+
+  function:
+    - key: resolver-fn
+      handler: index.resolver
+    - key: scan-page-claims-fn
+      handler: index.scanPageClaims
+    - key: check-claim-fn
+      handler: index.checkClaim
+    - key: find-evidence-fn
+      handler: index.findEvidence
+    - key: link-evidence-fn
+      handler: index.linkEvidence
+    - key: request-subst-fn
+      handler: index.requestSubstantiation
+
+resources:
+  - key: main
+    path: static/ui/dist
+  - key: prompts
+    path: prompts
+
+permissions:
+  scopes:
+    - storage:app
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+    - read:graph:page:confluence
