@@ -48,4 +48,4 @@ To the maximum extent permitted by law:
 Your use of Atlassian products is governed by your agreement with Atlassian. Atlassian is not a party to these terms.
 
 ## 10. Contact
-**[developer support contact: to be filled in before listing]**
+Open an issue at https://github.com/namannaitik34/substantiate/issues

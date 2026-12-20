@@ -51,4 +51,4 @@ The app is a business tool and is not directed at children.
 Material changes to this policy will be noted in the app listing and in this file.
 
 ## Contact
-Questions or data requests: **[developer support contact: to be filled in before listing]**.
+Questions or data requests: open an issue at https://github.com/namannaitik34/substantiate/issues.

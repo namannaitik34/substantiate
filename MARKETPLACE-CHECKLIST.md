@@ -25,7 +25,7 @@ Status as of 16 December 2026. **Done** means checked in this repo or against th
 | B1 | Privacy policy | Done | `PRIVACY.md` |
 | B2 | Terms of use | Done | `TERMS.md` |
 | B3 | Licence | Done | MIT, `LICENSE` |
-| B4 | **Support contact** | **You** | Replace the `[developer support contact…]` placeholder in PRIVACY.md and TERMS.md (an email address or a GitHub Issues URL) |
+| B4 | Support contact | Done | GitHub Issues, linked from PRIVACY.md and TERMS.md |
 | B5 | **Public URLs for privacy, terms and docs** | **You** | Push the repo to public GitHub. The listing needs links to `PRIVACY.md`, `TERMS.md` and `README.md` |
 
 ## C. Marketplace partner and listing
