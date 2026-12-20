@@ -15,8 +15,8 @@ Status as of 16 December 2026. **Done** means checked in this repo or against th
 | A7 | No external egress, no remote back end | Done | |
 | A8 | Custom UI CSP-safe | Done | Vite `base: './'`, no inline scripts, no CDNs |
 | A9 | Red-team audit, high findings fixed | Done | See the audit in the submission materials |
-| A10 | **Deploy to production** | **You** | `forge deploy -e production` |
-| A11 | **Enable distribution / sharing** | **You** | developer.atlassian.com → Console → Substantiate → Distribution → enable sharing. Fill in the vendor and privacy fields there; this also removes the "sharing is disabled" notice in admin. Then copy the **installation link** for Devpost. |
+| A10 | Deploy to production | Done | `forge deploy -e production` |
+| A11 | Enable distribution / sharing | Done | developer.atlassian.com → Console → Substantiate → Distribution → enable sharing. Fill in the vendor and privacy fields there; this also removes the "sharing is disabled" notice in admin. Then copy the **installation link** for Devpost. |
 
 ## B. Legal and support
 
